@@ -4,12 +4,16 @@ Detailed guidance on writing effective memories and understanding what to store.
 
 ## How to Write Good Memories
 
-### Atomic, Not Narrative
+### One Subject, Readable Text
 
-Each memory should contain one idea. Break complex information into separate entries.
+Each memory is about one subject. Write it as plain sentences or a few short bullets in whole words, so it reads clearly later without the conversation it came from. Break unrelated information into separate memories.
 
-- Bad: "Had a long discussion about security priorities and decided to focus on production uptime"
-- Good: "Security leadership prioritizes production uptime over compliance scope"
+- Bad: "sec mtg — uptime > compliance, CTO agrees, revisit Q3"
+- Good: "Security leadership puts production uptime ahead of compliance scope, and the CTO agrees. They will revisit it in the third quarter."
+- Bad: "SAS, aisle, no red-eyes"
+- Good: "Usually flies SAS, prefers an aisle seat and avoids overnight flights."
+
+Keep a memory under about 2,000 characters. Past that it is long for a memory (Emm stores it and says so); a longer text the user wants to keep belongs in the Wiki as a document, when the account has the Wiki, or in several memories, one subject each.
 
 ### Searchable Language
 

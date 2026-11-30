@@ -1,6 +1,6 @@
 ---
 name: working-with-emm
-version: 2.13.1
+version: 2.14.0
 description: Stores and retrieves personal preferences, decisions, and context across conversations using Emm AI via MCP, and (when enabled) runs Emm AI's standing instructions, output wiki, and recurring-task cycle on top. Activates when the user mentions remembering, recalling decisions, saving info for later, personalized recommendations, shared context with others, controlling connected devices, or anything benefiting from long-term memory. Also activates when personal context would improve the response (trip planning, meeting prep, purchases, diet, health, or any request where knowing user history matters), AND when the user asks for an "agent run", "run the cycle", "what's on my dashboard", "drain my tasks", or equivalent phrasing tied to Emm AI's mission-control surface. Also fires when the user wants something written up and kept, asks whether there is anything you should be doing for them, or asks what you know about them, even without naming Emm.
 user-invocable: false
 license: MIT-0
@@ -131,9 +131,9 @@ You: memory_search(query="restaurant preferences")
 
 ```
 User: "I just switched from VS Code to Helix."
-You: memory_save(content="Switched daily editor from VS Code to Helix (modal editing
-     felt right after 3 months of practice). Vim-like keymap, no LSP plug-in
-     hassle.")
+You: memory_save(content="Switched their daily editor from VS Code to Helix after
+     three months of practice, because modal editing suits them. They like its
+     Vim-like keymap and that it needs no LSP plug-ins.")
      → Reply: "Saved." (one short sentence — no recap)
 ```
 
@@ -204,7 +204,7 @@ Answer the questions in order. The first **No** stops you saving.
 | 3 | Is it **already captured** in an existing output (the actions dashboard, a recent log, an `email` draft)? | **don't save** (the output is the canonical record; memory would duplicate) | continue → 4 |
 | 4 | Can the user **re-state it in seconds** if asked? (their name, their job, today's date — things every system knows or can derive) | **don't save** (memory is for things you couldn't infer otherwise) | **save it** |
 
-When you do save: one idea per memory (atomic, not narrative); include rationale ("Chose X because Y") so a future search returning this entry can re-derive the decision; use natural searchable language. Use `memory_save(preview=true)` when the user wants to inspect first. Confirm saves in one short sentence — no recap of what was saved.
+When you do save: one subject per memory, written as plain sentences or a few short bullets in whole words, not the user's shorthand or telegram style, so it reads clearly later without this conversation ("Usually flies SAS, prefers an aisle seat and avoids overnight flights", not "SAS, aisle, no red-eyes"). Include the rationale ("Chose X because Y") so a future search returning this entry can re-derive the decision. Keep a memory under about 2,000 characters: past that it is long for a memory, and a longer text the user wants to keep is a Wiki document (when the account has the Wiki) or several memories, one subject each. Use `memory_save(preview=true)` when the user wants to inspect first. Confirm saves in one short sentence — no recap of what was saved.
 
 **Default-to-no:** over-saving pollutes future searches more than under-saving costs. When you're between *yes* and *maybe*, treat it as *no*.
 
@@ -458,7 +458,7 @@ The `references/` directory carries depth that doesn't earn space in the main sk
 | Reference | Required for | One-line contract |
 |-----------|-------------|-------------------|
 | `references/setup.md` | The user asks to run setup, first-time connection, troubleshooting connectivity, credential recovery | Personalising before the first run; pairing, OAuth, skill install, what to do when Emm is unreachable |
-| `references/memory-best-practices.md` | Memory-heavy conversations, when the user asks "how should I save this?", retrieval-pattern questions | Atomic-not-narrative principle, write-good-memories patterns, search-vs-browse trade-offs |
+| `references/memory-best-practices.md` | Memory-heavy conversations, when the user asks "how should I save this?", retrieval-pattern questions | One-subject readable-text rule and the 2,000-character point, write-good-memories patterns, search-vs-browse trade-offs |
 | `references/mission-control.md` | Anything beyond what SKILL.md says about outputs, dashboards, run logs, or error envelopes | Three pillars in depth, the 8 default output categories, dashboard contract, the error-code table (the code at the end of every tool error's text) |
 | `references/shared-memories.md` | The user asks about shared memory, mentions a connection by name, or you're about to set `include_remote=true` | Trust model, source_connection filter syntax, how share-auth flows, attribution patterns |
 | `references/remote-actions.md` | The user asks about controlling a device or running a remote method, or you see actions exposed on a connection | Discovery via `describe_method`, confirmation rules before `execute_method` |

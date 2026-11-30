@@ -2,6 +2,39 @@
 
 All notable changes to the **Working with Emm AI** skill (ClawHub slug: `working-with-emm`; previously published under `managing-actingweb-memory`).
 
+## [2.14.0] — 2026-11-28
+
+### Changed
+
+- A memory has a size limit: past 100,000 bytes of text a save or update is
+  refused with `memory_too_large` (in a batch, only that item), and past
+  2,000 characters it is stored with a note that it is long for a memory.
+  `references/mission-control.md` lists the code (don't retry; save one
+  memory per subject, or keep a long text in the Wiki), and
+  `references/tool-surface.md` gives the real `limits.memory_max_kb` (100)
+  and the new `limits.memory_long_chars` (2,000).
+- How to write a memory: one subject, in plain sentences or a few short
+  bullets in whole words, not the user's shorthand, under about 2,000
+  characters. `SKILL.md`, `references/memory-best-practices.md` and the
+  `memory-extract` command say so, with fixed examples.
+- Images in Markdown documents: `output_get` shows each embedded image as an
+  `emm-image:<type>:<size>:<hash>` placeholder in both formats; keep it when
+  writing back. A diagram can be a fenced `svg` block, stored as an image.
+  One image may be up to 1,000,000 characters, with no per-document image
+  total, the whole document within the limit `status()` reports. `references/mission-control.md` gains the `image_rejected` row.
+- Long documents: `output_get` returns a body over 100,000 characters in
+  parts (`offset` and `revision` read on), and `image=<placeholder>` returns
+  one image. `output_update` refuses to cut a long document to under half
+  (`shrink_refused`) unless `confirm_shrink=true`; `output_edit` `append`
+  works on HTML documents.
+- The document size limit is reported by `status()` as
+  `limits.document_max_bytes` (with `limits.image_max_chars`), and the
+  tool and skill text points there instead of naming a number.
+  `output_too_large` names the largest embedded images when they are most
+  of the size, and a move names the documents whose links could not be
+  updated because the new link would make them too large
+  (`links_not_stored`).
+
 ## [2.13.1] — 2026-11-11
 
 ### Changed
