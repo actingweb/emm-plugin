@@ -2,6 +2,14 @@
 
 All notable changes to the **Working with Emm AI** skill (ClawHub slug: `working-with-emm`; previously published under `managing-actingweb-memory`).
 
+## [2.14.1] — 2026-11-30
+
+### Changed
+
+- `references/mission-control.md` lists `output_quota_exceeded`: an
+  account has a total space for its large documents, and a write past it is
+  refused with the total and the limit (don't retry).
+
 ## [2.14.0] — 2026-11-28
 
 ### Changed
