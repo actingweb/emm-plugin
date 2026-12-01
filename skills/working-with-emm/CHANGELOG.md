@@ -2,6 +2,14 @@
 
 All notable changes to the **Working with Emm AI** skill (ClawHub slug: `working-with-emm`; previously published under `managing-actingweb-memory`).
 
+## [2.14.2] — 2026-12-01
+
+### Changed
+
+- `references/mission-control.md` lists `document_damaged`: a large
+  document whose stored parts are broken can't be read, changed or moved;
+  deleting it is the remedy (don't retry).
+
 ## [2.14.1] — 2026-11-30
 
 ### Changed
