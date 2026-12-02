@@ -2,6 +2,18 @@
 
 All notable changes to the **Working with Emm AI** skill (ClawHub slug: `working-with-emm`; previously published under `managing-actingweb-memory`).
 
+## [2.15.0] — 2026-12-02
+
+### Changed
+
+- Sharing a document and read-only HTML documents (`output_publish_html`)
+  are released to every account: `SKILL.md`, `references/mission-control.md`,
+  `references/tool-surface.md` and the plugin's `output-new` command no
+  longer call them beta. `output_publish_html` is named "if it is in your
+  tool list": an AI connected before the release keeps its old tool list
+  until the user reconnects Emm. The "Read-only HTML documents" section's
+  anchor is now `#read-only-html-documents`.
+
 ## [2.14.2] — 2026-12-01
 
 ### Changed
