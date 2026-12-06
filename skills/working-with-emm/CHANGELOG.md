@@ -2,6 +2,16 @@
 
 All notable changes to the **Working with Emm AI** skill (ClawHub slug: `working-with-emm`; previously published under `managing-actingweb-memory`).
 
+## [2.15.1] — 2026-12-02
+
+### Changed
+
+- `SKILL.md`, `references/tool-surface.md` and the plugin's `output-new`
+  command name `output_publish_html` plainly: it is on every Emm AI
+  account's tool list. `references/mission-control.md` keeps one recovery
+  sentence for an AI whose tool list predates it: the user reconnects Emm;
+  until then, save Markdown and say the styling is not kept.
+
 ## [2.15.0] — 2026-12-02
 
 ### Changed
