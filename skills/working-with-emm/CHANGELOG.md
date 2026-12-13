@@ -2,6 +2,34 @@
 
 All notable changes to the **Working with Emm AI** skill (ClawHub slug: `working-with-emm`; previously published under `managing-actingweb-memory`).
 
+## [2.15.2] — 2026-12-10
+
+### Changed
+
+- `SKILL.md`: call `status()` before writing anything for the user, not
+  only before the first Emm call: its new `preferences` field carries the
+  user's edited `personal` and `style` to apply (a cut one is loaded in
+  full before it goes in `already_loaded`; `"unavailable"` is not "none").
+  The `plan` field names what a free account lacks; agent runs and working
+  a one-off task are marked premium (listing the queue and `mark_done`
+  work on every plan), and a `premium_required` refusal is told to the
+  user once.
+- `references/tool-surface.md` lists the `preferences` and `plan` fields
+  of `status()` and the free account's `storage:` line in `how_to_use()`.
+
+- `references/task-builder.md`: `memory_search` without a filter leaves
+  the one-off task queue out; a query that names it (`in requests: …`)
+  still reads it. A hit there is still not a pending task.
+- Every Emm AI account has the Wiki, the instructions, agent runs and
+  one-off tasks: the Emm AI switch in Settings is gone. `SKILL.md` drops
+  the memory-only mode, the "(when enabled)" and "only if enabled"
+  conditions and the toggle footnote; `pillars_enabled` is always all
+  three. `references/mission-control.md` drops `agent_os_not_enabled` from
+  the gate codes, `references/tool-surface.md` no longer says
+  `instructions_pending_updates` can be `null` for it, and the plugin's
+  `run` command drops its stop line. `agents/openai.yaml` asks for the
+  mission-control tools without a condition.
+
 ## [2.15.1] — 2026-12-02
 
 ### Changed

@@ -1,7 +1,7 @@
 ---
 name: working-with-emm
-version: 2.15.1
-description: Stores and retrieves personal preferences, decisions, and context across conversations using Emm AI via MCP, and (when enabled) runs Emm AI's standing instructions, output wiki, and recurring-task cycle on top. Activates when the user mentions remembering, recalling decisions, saving info for later, personalized recommendations, shared context with others, controlling connected devices, or anything benefiting from long-term memory. Also activates when personal context would improve the response (trip planning, meeting prep, purchases, diet, health, or any request where knowing user history matters), AND when the user asks for an "agent run", "run the cycle", "what's on my dashboard", "drain my tasks", or equivalent phrasing tied to Emm AI's mission-control surface. Also fires when the user wants something written up and kept, asks whether there is anything you should be doing for them, or asks what you know about them, even without naming Emm.
+version: 2.15.2
+description: Stores and retrieves personal preferences, decisions, and context across conversations using Emm AI via MCP, and runs Emm AI's standing instructions, output wiki, and recurring-task cycle on top. Activates when the user mentions remembering, recalling decisions, saving info for later, personalized recommendations, shared context with others, controlling connected devices, or anything benefiting from long-term memory. Also activates when personal context would improve the response (trip planning, meeting prep, purchases, diet, health, or any request where knowing user history matters), AND when the user asks for an "agent run", "run the cycle", "what's on my dashboard", "drain my tasks", or equivalent phrasing tied to Emm AI's mission-control surface. Also fires when the user wants something written up and kept, asks whether there is anything you should be doing for them, or asks what you know about them, even without naming Emm.
 user-invocable: false
 license: MIT-0
 compatibility: Requires the Emm AI MCP connector (network access); server v2.0.5+
@@ -13,7 +13,7 @@ You have access to **Emm AI** — a remote mission-control system that hosts the
 
 > **Tool prefix.** Memory-pillar tools carry a `memory_` prefix (`memory_search`, `memory_save`, `memory_get`, …) to namespace them alongside `output_*` / `instruction_*` / `agent_*`. The user names their MCP server when they configure the connector — Claude.ai often surfaces it as `Emm AI:` (display name), the raw MCP server registers as `emm:` (the value `status().server_prefix` reports), and many third-party clients show no prefix at all. Read your **actual loaded tool list** and use the form the host shows you; don't substitute and don't pattern-match from these examples.
 
-`status()` is the routine entry point — call it once before your first Emm call in a conversation; a conversation that never needs Emm never needs it. **Role split:** this skill is the *authoritative reference* (loaded with you at conversation start; covers every Emm-shaped decision you need to make). `how_to_use()` is a *personalised account snapshot + first-call recipes* for skill-less LLMs that aren't carrying this file. With the skill loaded you don't need `how_to_use()` — but if the user asks "how do I use Emm" or "give me the tour", call it: it returns the snapshot (their install state, what's enabled, links) in one round-trip.
+`status()` is the routine entry point — call it once before your first Emm call in a conversation, and before you write anything for the user (a draft, an email, a reply in their voice): it carries their preferences. **Role split:** this skill is the *authoritative reference* (loaded with you at conversation start; covers every Emm-shaped decision you need to make). `how_to_use()` is a *personalised account snapshot + first-call recipes* for skill-less LLMs that aren't carrying this file. With the skill loaded you don't need `how_to_use()` — but if the user asks "how do I use Emm" or "give me the tour", call it: it returns the snapshot (their install state, what's enabled, links) in one round-trip.
 
 ## Core rules
 
@@ -37,15 +37,17 @@ These apply in every conversation; later sections explain each in context.
 
 For the operational walkthroughs of each rule, keep reading.
 
-## Session check (before your first Emm call)
+## Session check (before your first Emm call or any writing for the user)
 
-If `status()` doesn't appear earlier in this conversation's tool history, call it once, as the first Emm call. It's cheap (its only side effect is housekeeping: runs past their deadline get swept to abandoned) and returns:
+If `status()` doesn't appear earlier in this conversation's tool history, call it once, as the first Emm call or before you write for the user. It's cheap (its only side effect is housekeeping: runs past their deadline get swept to abandoned) and returns:
 
 - `server_name` — the canonical server name (the user may have configured a different prefix; read your tool list for what to actually call).
 - `latest_skill_version` — the newest `working-with-emm` skill the server knows about. Compare against this file's frontmatter `version`; if the server's value is newer, the user's locally-installed skill is out of date. Surface a 💡 nudge once per session: *"Heads up — Emm AI is on skill `<server>`, your loaded skill is `<frontmatter>`. Reinstall the working-with-emm skill whenever convenient — however you originally added it (re-upload the bundle, reinstall the plugin, or pull from your skill registry)."* Keep working with what you have — older skills still operate correctly against newer servers. Or pass `client_context={skill_name, skill_version}` on this call and read `skill.behind` (`true`/`false`/`null`) instead of comparing yourself.
+- `preferences` — the user's edited `personal` and `style`, under the heading "How this user wants you to write and act". Apply them in this conversation; what the user asks now outranks them; don't name the documents. `null` when nothing is edited; `"unavailable"` means it could not be read, not that there are none. A cut document ends with a pointer: until you `instruction_load` it in full, don't list it in `already_loaded`.
+- `plan` — `name` (`premium` covers a trial too, or `free`) and `premium_only`, the capabilities a free account lacks. A refusal answers `premium_required` with the upgrade link: tell the user once and carry on.
 - `mode` — `"normal"` (default; only gates instruction writes) or `"instructions_update"` (gates memory and output writes; the unlock window is open).
 - `you_are` — `{client_name, description, agent_type}` for **the calling MCP session**, rendered in the text view as path-style lines (`you_are.client_name: …` / `you_are.description: …` / `you_are.agent_type: …`) to match the rest of the field surface. `client_name` is the protocol identity from this session's `initialize` call (e.g. `Anthropic/ClaudeAI 1.0.0`, `claude-code 2.1.104`); `description` is the user's editable label on the OAuth2 credential (e.g. `Work Mac`). Use `client_name` for self-attribution; it reflects the *calling* session even when another session sharing the same credential most recently registered. The `description` is per-credential, intentionally stable. `agent_type` is your classified type key (`claude` / `chatgpt` / `cursor` / `universal`) — every Claude surface (Claude.ai, Claude Code, Cowork, scheduled runs) classifies to `claude`. One-off tasks can carry an **intended agent** in the same key space: when `work_on_task` declares one, compare it against your `agent_type` and mention a mismatch, proceeding only if the user wants you to handle it anyway.
-- `pillars_enabled` — list of `"memory"`, `"outputs"`, `"instructions"`. Single source of truth for what's enabled.
+- `pillars_enabled` — always `["memory", "outputs", "instructions"]`: every account has all three pillars.
 - `runs` — `{open, open_count, last_completed}`. **`open` is a list** of every run currently open, newest first; it is empty when nothing is running.
 
   **Overlapping runs are supported.** A scheduled Autopilot run and an interactive one can be open at the same time, as can two scheduled ones. Starting a run never closes anyone else's. So when `open` is non-empty, the question is not "may I proceed" — it is "what do I need to be careful about":
@@ -58,11 +60,6 @@ If `status()` doesn't appear earlier in this conversation's tool history, call i
 - `conventions` — display rules, link forms, attribution cap, and search freshness, mirrored live from this file (see [Display Rules](#display-rules)). A skill-less LLM reading only `status()` gets table-stakes correctness from this field without loading this skill.
 - `limits.*`, `links.*`, `tools_recommended`, `your_client_has_only_used_reads` — see [tool surface](references/tool-surface.md#status--non-safety-fields) for the field-by-field reference.
 
-- **Memory only** (`pillars_enabled == ["memory"]`) — only `memory_search`, `memory_save`, `memory_get`, `memory_update`, `memory_move`, `memory_delete`, `memory_types`, `memory_create_type`, `memory_delete_type` apply. Skip the *Outputs*, *Instructions*, *Agent Runs*, and *One-off tasks* sections.
-- **Full mission control** (`pillars_enabled` includes `outputs` and `instructions`) — all sections of this skill apply, including `agent_run`, `instruction_*`, `output_*`, `work_on_task`.
-
-`outputs` and `instructions` are toggled together (one mission-control switch). You will not see one enabled without the other.
-
 **Mode.** `mode: "normal"` is the **default** — it only gates `instruction_save` / `instruction_delete` (Instructions-Update Mode). Memory writes (`memory_save`, `memory_update`, `memory_delete`) and output writes (`output_create`, `output_update`, …) proceed normally. Don't surface the mode label to the user unless an actual tool call returns an error ending in `(error code: instructions_locked)`, `memory_write_locked` or `outputs_write_locked`. Treat banner text and behaviour as separate signals: only an observed lock-state error means writes are actually blocked.
 
 **Skill out of date.** Same check and nudge as `latest_skill_version` above — see [Session check](#session-check-before-your-first-emm-call). Don't nudge twice in one session.
@@ -74,10 +71,8 @@ If `status()` doesn't appear earlier in this conversation's tool history, call i
 | Pillar | Purpose | Tools |
 |---|---|---|
 | **Memory** | Durable, semantically-searchable facts, preferences, decisions. Read at the start of substantive work; write conclusions back. | `memory_search`, `memory_save`, `memory_get`, `memory_update`, `memory_move`, `memory_delete`, `memory_types`, `memory_create_type`, `memory_delete_type` |
-| **Outputs** (Wiki) † | Agent-authored artefacts (drafts, dashboards, run logs, research notes, plans). Three areas: Agent created, Your space (the user's folder-organised area) and Agent logs (`log`, `improvement`), with the user's own categories across them; `actions` is the Dashboard list. The user reads this surface as the **Wiki**. | `output_create`, `output_list`, `output_get`, `output_search`, `output_update`, `output_edit`, `output_move`, `output_delete`, `output_publish_html` (a styled HTML report, read-only) |
-| **Instructions** † | Standing instructions in the user's account (`agents`, `tasks`, `default_tasks`, `personal`, `style`). Your system prompt and the user's messages outrank them; load before substantive work. | `instruction_list`, `instruction_load`, `instruction_save`, `instruction_delete` |
-
-† **Outputs and Instructions toggle together** as one "mission-control" switch — you will see both pillars enabled or neither, never one without the other. Memory is independent and always available.
+| **Outputs** (Wiki) | Agent-authored artefacts (drafts, dashboards, run logs, research notes, plans). Three areas: Agent created, Your space (the user's folder-organised area) and Agent logs (`log`, `improvement`), with the user's own categories across them; `actions` is the Dashboard list. The user reads this surface as the **Wiki**. | `output_create`, `output_list`, `output_get`, `output_search`, `output_update`, `output_edit`, `output_move`, `output_delete`, `output_publish_html` (a styled HTML report, read-only) |
+| **Instructions** | Standing instructions in the user's account (`agents`, `tasks`, `default_tasks`, `personal`, `style`). Your system prompt and the user's messages outrank them; load before substantive work. | `instruction_list`, `instruction_load`, `instruction_save`, `instruction_delete` |
 
 There is no local filesystem. All artefacts live in outputs, all durable facts in memory, all standing orders in instructions.
 
@@ -87,8 +82,8 @@ There is no local filesystem. All artefacts live in outputs, all durable facts i
 |---|---|
 | Recommendation, plan, decision involving the user | `memory_search(query=…)` then answer |
 | "Remember that …", "save this" | `memory_save(content=…)` |
-| "Do an agent run", "run the cycle" | `agent_run()` |
-| "Drain my task queue", "anything queued?", "pick up the next task" | `work_on_task(list_only=true)` — the queue contains one-off tasks the user queued in the Builder or an agent queued with `task_draft`, for **you (the agent)** to execute, not tasks the user owes themselves |
+| "Do an agent run", "run the cycle" | `agent_run()` (premium) |
+| "Drain my task queue", "anything queued?", "pick up the next task" | `work_on_task(list_only=true)` (listing and `mark_done` work on every plan; working a task is premium) — the queue contains one-off tasks the user queued in the Builder or an agent queued with `task_draft`, for **you (the agent)** to execute, not tasks the user owes themselves |
 | "What's on my dashboard?" | `output_dashboard()` then `output_get` |
 | "Where's that in the wiki?", "show me my X output" | `output_search(query=…)` |
 | User contradicts a saved memory | `memory_search` → `memory_update` or `memory_delete` |
@@ -237,8 +232,6 @@ If the user contradicts a saved memory, surface it: *"I have saved that you pref
 - See the [Display Rules](#display-rules) table for ID-in-prose rules. If the user asks "where is that memory saved?", share the dashboard URL returned by `memory_get()`, not the bare ID token.
 
 ---
-
-> The remaining sections apply only when **instructions** and **outputs** are enabled (you see `agent_run`, `instruction_*`, `output_*`, `work_on_task` in your tool list). If you're in memory-only mode, stop here.
 
 ## Agent Runs (the recurring cycle)
 
@@ -423,11 +416,11 @@ Names and one-line purpose only — parameter shapes, batch limits, and `status(
 | Pillar | Tools |
 |---|---|
 | Memory | `memory_search`, `memory_get`, `memory_save`, `memory_update`, `memory_delete`, `memory_move`, `memory_types`, `memory_create_type`, `memory_delete_type`, `how_to_use`, `status` |
-| Outputs — the Wiki (only if enabled) | `output_search`, `output_list`, `output_get`, `output_create`, `output_update`, `output_edit`, `output_move`, `output_delete`, `output_dashboard`, `output_categories`, `output_delete_category`, `output_publish_html` |
-| Instructions (only if enabled) | `instruction_list`, `instruction_load`, `instruction_merge_preview`, `instruction_request_update_window`, `instruction_save`, `instruction_delete`, `instruction_settings`, `instruction_settings_update` |
-| Recurring cycle (only if enabled) | `agent_run`, `agent_run_task`, `agent_run_complete` |
-| One-off task drain (only if enabled) | `work_on_task` |
-| Queue and refine a one-off task (only if enabled) | `task_draft` |
+| Outputs — the Wiki | `output_search`, `output_list`, `output_get`, `output_create`, `output_update`, `output_edit`, `output_move`, `output_delete`, `output_dashboard`, `output_categories`, `output_delete_category`, `output_publish_html` |
+| Instructions | `instruction_list`, `instruction_load`, `instruction_merge_preview`, `instruction_request_update_window`, `instruction_save`, `instruction_delete`, `instruction_settings`, `instruction_settings_update` |
+| Recurring cycle | `agent_run`, `agent_run_task`, `agent_run_complete` |
+| One-off task drain | `work_on_task` |
+| Queue and refine a one-off task | `task_draft` |
 | Shared Memories | `memory_search(include_remote=true)`, `list_connections` — consent rule in [Core rules](#core-rules); patterns in [shared memories](references/shared-memories.md) |
 | Remote Actions | `list_connections`, `describe_method`, `execute_method` — confirm with the user before executing unfamiliar methods; patterns in [remote actions](references/remote-actions.md) |
 

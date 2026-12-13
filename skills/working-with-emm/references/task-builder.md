@@ -57,10 +57,10 @@ The reply also carries `drafts`: tasks not yet ready, with their open question t
 
 `work_on_task(list_only=true)` is the authoritative source of ready
 tasks. Items the user is **still preparing in the builder** also live in
-`memory_requests` and *will* show up in `memory_search`, but they are
-not yet ready and won't appear in `work_on_task` until marked ready. A
-`memory_search` hit on a `memory_requests` item is not a pending task —
-don't infer one from search; trust the `work_on_task` count.
+`memory_requests`, but they are not yet ready and won't appear in
+`work_on_task` until marked ready. `memory_search` leaves the queue out
+unless the query names it (`in requests: …`), and a hit there is not a
+pending task: trust the `work_on_task` count.
 
 **Tasks are leased when handed out.** Retrieving a task claims it for 60
 minutes, so two runs of the cycle working the queue at the same time get
