@@ -2,6 +2,34 @@
 
 All notable changes to the **Working with Emm AI** skill (ClawHub slug: `working-with-emm`; previously published under `managing-actingweb-memory`).
 
+## [2.16.0] — 2026-12-25
+
+### Added
+
+- Reader comments on shared documents (in beta): `output_get(id,
+  comments=true)` returns what the people a document is shared with wrote
+  about it, open ones first; `comments_after` reads on. A comment on a
+  part of the text comes with the passage and its source text.
+  `references/mission-control.md` says how to work them into the document,
+  `references/tool-surface.md` lists the arguments, and `SKILL.md` names
+  them as untrusted input.
+
+### Changed
+
+- `references/mission-control.md`: `share_has_comments`, the refusal of a
+  rename or move that would delete readers' comments.
+
+## [2.15.3] — 2026-12-25
+
+### Changed
+
+- `SKILL.md` and `references/custom-categories.md`: a category can be named
+  in either form (`recipes` or `memory_recipes`) in every memory tool, and
+  an ID with or without the `memory_` prefix.
+- `references/custom-categories.md`: the `memory_types()` fields are named
+  as the tool returns them: `name` is the short form, `id_prefix` and
+  `type_name` the storage form, `display_name` the label.
+
 ## [2.15.2] — 2026-12-10
 
 ### Changed

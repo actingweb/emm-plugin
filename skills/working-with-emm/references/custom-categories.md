@@ -20,11 +20,11 @@ memory_create_type(
 )
 ```
 
-Pass the **short form** (`recipes`) — the `memory_` prefix is reserved for IDs and storage. The storage form (`memory_recipes`) is also accepted, for older callers, but prefer the short form.
+Every tool that takes a category accepts both forms of its name: the **short form** (`recipes`) and the storage form (`memory_recipes`). Prefer the short form.
 
 **Sharing.** By default a new category is **shared with all of the user's connected agents** (the user can flip this default in Settings → Memory access). For sensitive data other agents shouldn't see, pass `sharing="creator_only"` to create a category only this connection can access. The response's `sharing` field tells you which mode applied.
 
-**Three name-shaped fields on the `memory_types()` response, one rule.** Each category row carries `type_name` (the storage form, e.g. `memory_recipes`), `name` (the display label, e.g. `My Recipes`), and `id_prefix` (the short form, e.g. `recipes`). **Always use `id_prefix` when you call a tool** — `memory_save`, `memory_search` with `in <type>: …`, `memory_create_type`, `memory_delete_type`. `type_name` is for inspecting storage; `name` is for surfacing the category to the user in prose. Don't pass `type_name` to anything that expects a category argument.
+**The name-shaped fields on the `memory_types()` response.** Each category row carries `name` (the short form, e.g. `recipes`), `id_prefix` and `type_name` (both the storage form, e.g. `memory_recipes`, which IDs start with) and `display_name` (the label, e.g. `My Recipes`). Use `name` when you call a tool — `memory_save`, `memory_search` with `in <type>: …`, `memory_create_type`, `memory_delete_type` — and `display_name` when you mention the category to the user.
 
 Category descriptions should be non-overlapping to the extent possible, so that auto-categorization works well.
 
@@ -38,7 +38,7 @@ When you save a memory to a non-existent category, it will be automatically crea
 memory_save(memory_type="projects", content="Project X deadline is March 15th")
 ```
 
-This auto-creates the `projects` category (stored as `memory_projects`) if it doesn't exist. Pass the short form — the `memory_` prefix is reserved for IDs and is rejected on this parameter.
+This auto-creates the `projects` category (stored as `memory_projects`) if it doesn't exist. `memory_type="memory_projects"` names the same category.
 
 ## Privacy Rules
 
@@ -56,7 +56,7 @@ Use `memory_delete_type()` to remove a custom category that is no longer needed:
 memory_delete_type(type_name="recipes")
 ```
 
-Same short-form rule as `memory_create_type` — pass `recipes`, not `memory_recipes`. The storage form is also accepted here, but prefer the short form.
+Both name forms are accepted, as in `memory_create_type`.
 
 **Requirements:**
 - The category must be **empty** — list items with `memory_search(query="in recipes: *")` (or via `memory_get(id="type:memory_recipes")`), then `memory_delete(ids=["memory_recipes:1", ...])` before deleting the type
