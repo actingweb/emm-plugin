@@ -2,6 +2,27 @@
 
 All notable changes to the **Working with Emm AI** skill (ClawHub slug: `working-with-emm`; previously published under `managing-actingweb-memory`).
 
+## [2.17.0] — 2026-12-27
+
+### Added
+
+- Pages kept up to date. `SKILL.md` has rows for "have my agents keep this
+  page up to date" (an own task that names the page, through
+  `instruction_settings_update`; never `task_draft`) and for running kept
+  pages (`agent_run(mode="pages")`). `references/mission-control.md`
+  describes the rules a run gets for such a page,
+  `references/tool-surface.md` lists the `pages` mode and the `documents`
+  of `add_own_task`, and `references/setup.md` says what the app's "Run my
+  kept pages" prompt asks for. The user's agent run updates a kept page:
+  no separate schedule is set up unless they ask for one.
+
+### Changed
+
+- The trusted sources of a request now include a `>` line the user wrote
+  in a page a task keeps up to date, limited to that page's content.
+- Reader comments on shared documents are out of beta: every account that
+  shares documents has them.
+
 ## [2.16.0] — 2026-12-25
 
 ### Added

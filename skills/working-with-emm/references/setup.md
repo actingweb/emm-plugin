@@ -12,6 +12,13 @@ agent run:
    `instruction_settings_update`.
 2. Then the first `agent_run`, and the schedule from Step 5 of that guide.
 
+When the user asks **"Run my kept pages in Emm now, and update my page …"**
+(the app hands them this from a page's **Keep up to date**), do not start the
+interview: call `agent_run(mode="pages")`, update the page as its task says,
+and close the run. If the prompt goes on to ask for a schedule, offer one
+scheduled task at the frequency it names that calls `agent_run(mode="pages")`,
+as Step 5b of that guide describes.
+
 The rest of this file is for connecting Emm: first use, or after losing
 credentials. Skip it if memory tools are already working.
 
